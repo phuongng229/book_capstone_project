@@ -1,0 +1,367 @@
+.background {
+  background-color: #e5e5dc;
+  background-size: 180% 180%;
+}
+
+.background-feature {
+  background-color: #e0d9cc;
+  background-size: 180% 180%;
+}
+
+.bg-body-tertiary {
+  background-color: #e0d9cc !important;
+}
+
+.image-blog {
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  object-fit: cover;
+  padding-bottom: 2rem;
+}
+
+.blog-title {
+  text-align: center;
+}
+
+.authorDate {
+  text-align: center;
+  font-family: "Neutraface-light";
+  color: #686868 !important;
+}
+
+h1.display-1 {
+  font-family: "Neutraface-bold";
+  font-size: clamp(2.5rem, 10vw, 11rem);
+  letter-spacing: -0.09em !important;
+  color: #2b2720 !important;
+  margin-top: 2rem;
+}
+
+.author {
+  font-family: "Neutraface-book";
+  color: #252421 !important;
+  font-size: 14px;
+}
+
+.text-feature {
+  color: #dedad3 !important;
+}
+
+.text-feature.text-body-secondary {
+  color: #8e8e8e !important;
+}
+
+.text-body-secondary {
+  font-family: "Neutraface-book";
+  color: #2b2720 !important;
+}
+
+h5 {
+  font-family: "Neutraface-demi";
+  color: #252421 !important;
+}
+
+.bg-body-secondary {
+  background-color: #e0d9cc !important;
+}
+
+.card a {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transition: transform 0.3s ease;
+}
+
+.card:hover img {
+  transform: scale(1.1); /* zoom in 10% */
+}
+
+
+
+h5 > a {
+  color: #252421 !important;
+  text-decoration: none;
+}
+
+p {
+  font-family: "Neutraface-book";
+}
+
+p.intro {
+  font-family: "Neutraface-book";
+  font-size: clamp(20px, 2vw, rem);
+  color: #2b2720 !important;
+}
+
+.card-body {
+  background-color: #2b2720 !important;
+}
+
+.fs-5 {
+  font-family: "Neutraface-book";
+  color: #303030 !important;
+}
+
+.nav-item {
+  font-family: "Neutraface-light";
+  margin-right: 24px;
+}
+
+.nav-pills .nav-link.active {
+  background-color: #231f20;
+  color: #fcfcfc !important;
+}
+
+.nav-link {
+  position: relative;
+  text-decoration: none;
+  font-family: "Neutraface-light";
+  color: #231f20 !important;
+  transition: font-family 0.4s ease-in-out;
+}
+
+/* If the user hover or has class active: font becomes bold */
+.nav-link:hover,
+.nav-link.active {
+  font-family: "Neutraface-demi";
+}
+
+.nav-link::before {
+  content: "[";
+  margin-right: 6px;
+  opacity: 0;
+  transition: opacity 0.4s ease-in-out;
+}
+
+.nav-link::after {
+  content: "]";
+  margin-left: 6px;
+  opacity: 0;
+  transition: opacity 0.4s ease-in-out;
+}
+
+.nav-link:hover::before,
+.nav-link:hover::after,
+.nav-link.active::before,
+.nav-link.active::after {
+  opacity: 1;
+}
+
+.page-view {
+  padding-top: 9rem;
+}
+
+h2.fw-bold {
+  font-family: "Neutraface-demi";
+  font-size: calc(1.47rem + 0.9vw);
+  line-height: normal !important;
+  color: #d8d8d8 !important;
+}
+
+h2.projects {
+  font-family: "Neutraface-bold";
+  font-size: clamp(2rem, 8vw, 10rem);
+  color: #d8d8d8 !important;
+}
+
+.footer-signature {
+  font-family: "Neutraface-bold";
+  font-size: clamp(1rem, 9vw, 11rem);
+  color: #d8d8d8 !important;
+}
+
+.h4,
+h4 {
+  font-family: "Neutraface-demi";
+}
+
+.btn {
+  font-family: "Neutraface-light";
+  border-width: 0.5px;
+}
+
+.btn:hover {
+  font-family: "Neutraface-demi";
+  border-width: 1px;
+  background-color: transparent !important;
+  color: #231f20;
+}
+
+.btn-outline-primary {
+  color: #231f20;
+  border-color: #231f20 !important;
+}
+
+.btn-primary {
+  border-width: 0px;
+  background-color: #231f20;
+  color: #e0d9cc;
+}
+
+.btn-primary:hover {
+  border-width: 0px;
+  background-color: #231f20 !important;
+  color: #e0d9cc;
+  font-family: "Neutraface-demi";
+}
+
+#header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+#footer {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+}
+
+.authorAndDate {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  padding-bottom: 0rem;
+}
+
+.editAndDelete {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  padding-bottom: 1rem;
+}
+
+body {
+  background-color: #e0d9cc;
+  overflow-x: hidden;
+  padding-bottom: 80px;
+}
+
+.posts-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.5rem;
+  padding: 9rem 4vw 7rem;
+}
+
+.currentImage {
+  max-width: 100%;
+  height: auto;
+}
+
+.card {
+  min-width: 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  overflow: hidden;
+  border-width: 0px;
+  border-radius: 0px;
+  background-color: #e0d9cc;
+  position: relative;
+}
+
+.card img {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+  transition: transform 0.5s ease; /* smooth zoom */
+  display: block;
+}
+
+.posts-grid .card > a:first-child {
+  height: auto;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+}
+
+.posts-grid .card h5 a {
+  padding-top: 1rem;
+}
+
+@media (max-width: 1100px) {
+  .posts-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .posts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .posts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 380px) {
+  .posts-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+img {
+  padding-bottom: 0.8rem;
+}
+
+.border-top {
+  border-top: 0px !important;
+}
+
+.create-post-container {
+  padding-top: 10rem;
+  padding-bottom: 1rem;
+  margin: 0 auto; /* center horizontally*/
+}
+
+.form-label {
+  padding: 0.3rem;
+  margin-bottom: 0px !important;
+  font-family: "Neutraface-demi";
+  color: #2b2720 !important;
+}
+
+label.form-label {
+  margin-top: 0.4rem;
+}
+
+::placeholder {
+  font-family: "Neutraface-book";
+  color: #2b2720 !important;
+}
+
+button {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.rating-stars {
+  margin: 0;
+  color: #c58b22;
+}
+
+.rating-star {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+}
+
+.rating-star__base {
+  color: #aaa;
+}
+
+.rating-star__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  overflow: hidden;
+  white-space: nowrap;
+}

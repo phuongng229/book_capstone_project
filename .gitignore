@@ -1,31 +1,17 @@
-# Dependencies
+# Node modules (if you ever use npm)
 node_modules/
-
-# Environment variables
-.env
-.env.*
-!.env.example
-
-# Logs
-logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Test coverage
-coverage/
 
 # Build output
 dist/
 build/
 
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
+# Logs
+logs/
+*.log
 
-# Editors and IDEs
+# System files
+.DS_Store
+Thumbs.db
+
+# VSCode settings
 .vscode/
-.idea/
-*.swp
