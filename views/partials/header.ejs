@@ -55,12 +55,12 @@
                 >Add Book</a
               >
             </li>
-            <% if (user) { %>
+            <% if (isUser) { %>
               <li class="nav-item">
               <a
-                href="/home/<%= name %>"
-                class="nav-link <%= active === 'createbook' ? 'active' : ''%> px-2"
-                ><%= name%> </a
+                href="/user/<%= user.id %>"
+                class="nav-link <%= active === 'user' ? 'active' : ''%> px-2"
+                ><%= user.name%></a
               >
             </li>
             <%}%>
