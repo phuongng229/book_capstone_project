@@ -17,6 +17,9 @@ const port = 3000;
 let books = [];
 let isEdit = false;
 let isDeleteClicked = false;
+let isUser = false;
+let currentUserId = 1;
+let users = [];
 
 
 
@@ -24,12 +27,27 @@ app.use(express.static("public"));
 
 async function updatedList() {
   
-  const result2 = await db.query("SELECT bu.rating, bu.date_read, bu.review, b.id, b.title, b.type, b.author, b.isbn FROM book_user_feedback bu JOIN books b ON bu.book_id = b.id ORDER BY id ASC");
+  const result2 = await db.query("SELECT u.id, u.name, bu.rating, bu.date_read, bu.review, b.id, b.title, b.type, b.author, b.isbn FROM book_user_feedback bu JOIN books b ON bu.book_id = b.id JOIN users u ON bu.user_id = u.id WHERE bu.user_id = $1", [currentUserId]);
  
   books = result2.rows;
   
   return books;
 }
+
+
+
+
+
+db.query("SELECT * FROM users", (err, res) => {
+  if (err) {
+    console.error("Error executing query", err.stack);
+  } else {
+
+    users = res.rows;
+    console.log(users);
+    
+  }
+});
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -48,10 +66,12 @@ app.use(bodyParser.urlencoded({ extended: true }));
 
 app.get("/", async (req, res) => {
   try {
-    await updatedList();
+    
     res.render("index.ejs", {
       active: "home",
       books: books,
+      users: users,
+      user: false,
     });
     console.log(Date.now());
   } catch (err) {
@@ -61,11 +81,12 @@ app.get("/", async (req, res) => {
   
 });
 
-app.get("/createpost", (req, res) => {
-  res.render("create.ejs", { active: "createpost", isEdit: false });
+app.get("/createbook", (req, res) => {
+  res.render("create.ejs", { active: "createbook", isEdit: false, users: users});
 });
 
-app.get("/view/:id", (req, res) => {
+app.get("/view/:id", async (req, res) => {
+  await updatedList();
   const bookID = Number(req.params.id);
   
   //   using find method to find which element id object has the same value as bookID from request
@@ -85,35 +106,37 @@ app.get("/view/:id", (req, res) => {
     isDeleteClicked: false,
     isEdit: false,
     
+    
   });
 });
 
-app.get("/createbook/:id", (req, res) => {
+app.get("/createbook/:id", async (req, res) => {
+  await updatedList();
   const bookID = Number(req.params.id);
   let book = books.find((p) => p.id === bookID);
+  console.log(book);
+  // Intl.DateTimeFormat is a built-in JVS tool for formatting dates according to special locales and rules, en-CA: has the exact format: YYYY-MM-DD
+  const dateForInput = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+}).format(new Date(book.date_read));
 
   if (!book) {
     return res.status(404).send("book not found");
   }
   res.render("create.ejs", {
     active: "createbook",
-    book,
+    post: book,
+    date_read: dateForInput,
     isEdit: true,
     id: book.id,
   });
 });
 
-app.post("/submit", upload.single("image"), (req, res) => {
-  // const dateWritten = new Date();
-  // date = dateWritten.getDate();
-  books.push({
-    id: Date.now(),
-    date: req.body.date,
-    image: "/uploads/" + req.file.filename,
-    author: req.body.name,
-    title: req.body.title,
-    content: req.body.content,
-  });
+app.post("/submit", async (req, res) => {
+  console.log(req.body);
+  await db.query("INSERT INTO book ")
 
   res.redirect("/");
 });
@@ -139,10 +162,11 @@ app.post("/update/:id", upload.single("image"), (req, res) => {
   res.redirect("/view/" + book.id);
 });
 
-app.get("/delete/:id", (req, res) => {
+app.get("/delete/:id", async (req, res) => {
+  await updatedList();
   const bookID = Number(req.params.id);
   let book = books.find((p) => p.id === bookID);
-  
+ 
 
   
   res.render("view.ejs", {
@@ -151,7 +175,7 @@ app.get("/delete/:id", (req, res) => {
     authorName: book.author,
     date: book.date_read,
     post: book,
-    content: book.content,
+    content: book.review,
     id: book.id,
     isDeleteClicked: true,
     isEdit: false,
@@ -160,15 +184,68 @@ app.get("/delete/:id", (req, res) => {
   });
 });
 
-app.post("/delete/:id", (req, res) => {
+app.post("/delete/:id", async (req, res) => {
+  try {
+
   const bookID = Number(req.params.id);
   let book = books.find((p) => p.id === bookID);
   //Create a new array which contains p.id !== bookID only
   // Delete this book from the database
+  
+    await db.query("DELETE FROM books WHERE id = $1", [bookID]);
+    res.redirect("/");
+  } catch(err) {
+    console.log(err);
+  }
+  
+ 
+  
+});
 
-  books = books.filter((p) => p.id !== bookID);
+app.get("/user/:id", async (req, res) => {
+  console.log(req.body);
+    currentUserId = req.params.id;
+    
+  const result = await db.query(
+    "SELECT name, color, id FROM users WHERE id = $1",
+    [currentUserId],
+  );
+  
+   try {
+    await updatedList();
+    console.log(books);
+    res.render("user_books.ejs", {
+      active: "home",
+      books: books,
+     user: true,
+     name: result.name,
+     
+    });
+    console.log(Date.now());
+  } catch (err) {
+    console.log(err);
+  }
+  
+});
+
+// Should be used for only post function, in ejs: when clicking the add new button, it will take to /user to open new
+app.post("/user/:id", async (req, res) => {
+  console.log(req.params.id);
+  
+  
+});
+
+app.post("/new", async (req, res) => {
+  //Hint: The RETURNING keyword can return the data that was inserted.
+  //https://www.postgresql.org/docs/current/dml-returning.html
+
+  console.log(req.body);
+  await db.query("INSERT INTO users (name, color) VALUES ($1, $2)", [req.body.name, req.body.color]);
+  const data = db.query("SELECT * FROM users");
+  users = (await data).rows;
   res.redirect("/");
 });
+
 
 // Equal to when entering Ctrl C to end the process, it will end the connection first, then ending the process
 process.on("SIGINT", async () => {

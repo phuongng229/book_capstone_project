@@ -44,16 +44,28 @@
                 href="/"
                 id="n1-0"
                 class="nav-link <%= active === 'home' ? 'active' : ''%> px-2 link-secondary"
-                >Phuong</a
+                >Home</a
               >
             </li>
+            
             <li class="nav-item">
               <a
-                href="/createpost"
-                class="nav-link <%= active === 'createpost' ? 'active' : ''%> px-2"
+                href="/createbook"
+                class="nav-link <%= active === 'createbook' ? 'active' : ''%> px-2"
                 >Add Book</a
               >
             </li>
+            <% if (user) { %>
+              <li class="nav-item">
+              <a
+                href="/home/<%= name %>"
+                class="nav-link <%= active === 'createbook' ? 'active' : ''%> px-2"
+                ><%= name%> </a
+              >
+            </li>
+            <%}%>
+            
+
           </ul>
           <div class="col-md-3 text-end">
             <button type="button" class="btn btn-outline-primary me-2">

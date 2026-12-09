@@ -1,35 +1,20 @@
 <%- include("partials/header.ejs") %>
 
-  <!-- Projects -->
-
-  <section class="posts-grid">
-    <% books.forEach(post=> { %>
-      <article id="<%= post.id %>" class="card">
-        <a href="/view/<%= post.id %>">
-          <img src="https://covers.openlibrary.org/b/isbn/<%= post.isbn %>-L.jpg" alt="">
+  <section class="member-home">
+    <h1>Book Review Family Member</h1>
+    <p>Choose your name below to see your feedback review list.</p>
+    <nav class="member-links" aria-label="Family members">
+      <% users.forEach(function(user) { %>
+        <a
+          href="/user/<%= user.id %>"
+          id="<%= user.id %>"
+          style="background-color: <%= user.color %>;"
+        >
+          <%= user.name %>
         </a>
-        <h5><a href="/view/<%= post.id %>">
-            <%= post.title %>
-          </a></h5>
-        <p class="author">
-          <%= post.author %> | <%= post.type %>
-        </p>
-        <!-- Convert rating to number, if it is a invalid number, take 0 instead. Min to take the smallest number, for example: -3. Max to take the biggest number >= 0 -->
-       <% const rating=Math.max(0, Math.min(10, Number(post.rating) || 0)); %>
-          <p class="rating-stars" role="img" aria-label="Rating: <%= rating %> out of 10">
-            <% for (let star=1; star <=10; star++) { const fill=Math.max(0, Math.min(1, rating - (star - 1))); %>
-              <span class="rating-star" aria-hidden="true">
-                <span class="rating-star__base">☆</span>
-                <span class="rating-star__fill" style="width: <%= fill * 100 %>%">★</span>
-              </span>
-              <% } %>
-          </p>
-
-
-        
-
-      </article>
-      <% }) %>
+      <% }); %>
+      <a class="add-member-link" href="/add-family-member">Add Family Member</a>
+    </nav>
   </section>
 
 
