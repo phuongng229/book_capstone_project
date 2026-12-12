@@ -34,13 +34,15 @@
               <ul id="book-title-suggestions"></ul>
             </div>
           </div>
+
           <div class="row g-3">
             <div class="col-sm-6">
               <label for="author" class="form-label">Author name</label>
-              <input type="text" class="form-control" name="name" id="name" placeholder="Your name"
+              <input type="text" class="form-control" name="author" id="author" placeholder="Your name"
                 value="<%= (isEdit === true)  ? post.author : "" %>" required="" />
               <div class="invalid-feedback">Valid author name is required.</div>
             </div>
+
             <div class="col-sm-6">
               <label for="date" class="form-label">Date of written</label>
               <input type="date" class="form-control" name="date" id="date" placeholder=""
@@ -48,12 +50,38 @@
               <div class="invalid-feedback">Valid date is required.</div>
             </div>
           </div>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label for="author" class="form-label">Book type</label>
+              <input type="text" class="form-control" name="type" id="type" placeholder="Book type"
+                value="<%= (isEdit === true)  ? post.type : "" %>" required="" />
+              <div class="invalid-feedback">Valid type is required.</div>
+            </div>
+          
+
           <% if (isEdit) { %>
             <div>
               <label for="image" class="form-label">Current image</label>
               <img class="currentImage" src="https://covers.openlibrary.org/b/isbn/<%= post.isbn %>-S.jpg"
                 alt="currentImage">
             </div>
+
+            <div class="col-12">
+            <label for="title" class="form-label">Feedback author<span class="text-body-secondary"></span></label>
+            <div class="book-search">
+              <nav class="member-links" aria-label="Family members">
+                
+                  <a id="<%= user.id %>" data-user-name="<%= user.name%>" style="background-color: <%= user.color %>;">
+                    <%= user.name %>
+                  </a>
+                 
+              </nav>
+            </div>
+          </div>
+          <!-- Hidden fields to take the value of userId and userName-->
+          <input type="hidden" id="selectedUserId" name="userId" />
+          <input type="hidden" id="selectedUserName" name="userName" />
             <!-- <div class="col-12">
           <label for="image" class="form-label">Update image</label>
           <input
@@ -73,13 +101,34 @@
                   value="<%= (isEdit === true)  ? post.author : "" %>" required="" />
                 <div class="invalid-feedback">Valid isbn is required.</div>
               </div>
+              
+              <div class="col-12">
+            <label for="title" class="form-label">Choose your Name<span class="text-body-secondary"></span></label>
+            <div class="book-search">
+              <nav class="member-links" aria-label="Family members">
+                <% users.forEach(function(user) { %>
+                  <a id="<%= user.id %>" data-user-name="<%= user.name%>" style="background-color: <%= user.color %>;">
+                    <%= user.name %>
+                  </a>
+                  <% }); %>
+              </nav>
+            </div>
+          </div>
+          <!-- Hidden fields to take the value of userId and userName-->
+          <input type="hidden" id="selectedUserId" name="userId" />
+          <input type="hidden" id="selectedUserName" name="userName" />
+
               <% } %>
 
-
-
+              <div class="row g-3">
+            <div class="col-sm-6">
+              <label for="author" class="form-label">Your rating</label>
+              <input type="text" class="form-control" name="rating" id="rating" placeholder="Book type"
+                value="<%= (isEdit === true)  ? post.rating : "" %>" required="" />
+              <div class="invalid-feedback">Valid rating is required (e.g. 8.5 or 8).</div>
+            </div>
                 <div class="col-12">
                   <label for="content" class="form-label">Share your thoughts</label>
-
                   <textarea type="text" class="form-control" id="content" name="content" placeholder="Your thoughts"
                     rows="6" required><%= (isEdit === true)  ? post.review : "" %></textarea>
                   <div class="invalid-feedback">Please enter your thoughts.</div>
@@ -88,12 +137,11 @@
                   <button type="submit" class="w-100 btn btn-primary btn-lg">
                     Update
                   </button>
-                  <%} else {%>
+                <%} else {%>
                     <button type="submit" class="w-100 btn btn-primary btn-lg">
                       Submit
                     </button>
-                    <%}%>
-
+                <%}%>
         </form>
       </div>
     </div>

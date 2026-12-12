@@ -849,3 +849,8 @@ button {
     display: none;
   }
 }
+
+.member-links a.is-dimmed {
+  filter: grayscale(1);
+  opacity: 0.4;
+}

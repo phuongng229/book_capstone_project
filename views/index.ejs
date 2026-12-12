@@ -6,7 +6,7 @@
     <nav class="member-links" aria-label="Family members">
       <% users.forEach(function(user) { %>
         <a
-          href="/user/<%= user.id %>"
+          href="/<%= user.name%>/<%= user.id %>"
           id="<%= user.id %>"
           style="background-color: <%= user.color %>;"
         >

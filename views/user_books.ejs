@@ -5,10 +5,10 @@
   <section class="posts-grid">
     <% books.forEach(post=> { %>
       <article id="<%= post.id %>" class="card">
-        <a href="/view/<%= post.id %>">
+        <a href="/<%= user.name %>/view/<%= post.id %>">
           <img src="https://covers.openlibrary.org/b/isbn/<%= post.isbn %>-L.jpg" alt="">
         </a>
-        <h5><a href="/view/<%= post.id %>">
+        <h5><a href="/<%= user.name %>/view/<%= post.id %>">
             <%= post.title %>
           </a></h5>
         <p class="author">

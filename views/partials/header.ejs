@@ -58,7 +58,7 @@
             <% if (isUser) { %>
               <li class="nav-item">
               <a
-                href="/user/<%= user.id %>"
+                href="/<%= user.name%>/<%= user.id %>"
                 class="nav-link <%= active === 'user' ? 'active' : ''%> px-2"
                 ><%= user.name%></a
               >

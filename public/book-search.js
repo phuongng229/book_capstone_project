@@ -1,7 +1,7 @@
 // Declare titleInput variable to take title input and suggestions to take book-title-suggestion value
 const titleInput = document.querySelector("#title");
 const suggestions = document.querySelector("#book-title-suggestions");
-const author = document.querySelector("#name");
+const author = document.querySelector("#author");
 const isbn = document.querySelector("#isbn");
 
 // Declare searchTimer function to set it after each 300ms, read the input
@@ -43,6 +43,7 @@ controller?.abort();
       title: query,
       limit: "8",
       fields: "title,author_name,first_publish_year,isbn",
+    // fields: "*", // to inspect all available fields for a single result
     });
 
     // Axios and fetch work the same. If wanting to handle 404, 500 land in catch automatically, using axios instead. However, fetch is built-in
@@ -101,8 +102,29 @@ controller?.abort();
   
 });
 
+// Remove suggestion once user has chosen a book
 document.addEventListener("click", (event) => {
   if (!event.target.closest(".book-search")) {
     suggestions.classList.remove("is-open");
   }
   });
+
+// Create.ejs: when user chooses a name, other names will be grey out
+const memberLinks = document.querySelectorAll(".member-links a");
+
+// Two variables are created to take the values of the chosen name
+const selectedUserInput = document.querySelector("#selectedUserId");
+const selectedUserName = document.querySelector("#selectedUserName");
+
+memberLinks.forEach((clickedLink) => {
+  clickedLink.addEventListener("click", () => {
+    console.log("Clicked element: ", clickedLink);
+    memberLinks.forEach((link) => {
+      link.classList.toggle("is-dimmed", link !== clickedLink);
+    });
+
+    selectedUserInput.value = clickedLink.id;
+    selectedUserName.value = clickedLink.getAttribute("data-user-name");
+
+  });
+});
