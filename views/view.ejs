@@ -12,7 +12,7 @@
               <div class="modal-footer d-flex p-0">
 
                 <!-- YES -->
-                <form action="/delete/<%= id %>" method="POST" class="col-6 p-0 m-0">
+                <form action="/<%= book.name %>/<%= book.user_id %>/delete/<%= book.book_id %>" method="POST" class="col-6 p-0 m-0">
                   <button type="submit"
                     class="btn btn-lg btn-link fs-6 text-decoration-none w-100 py-3 m-0 rounded-0 border-end">
                     <strong>Yes, delete it</strong>
@@ -20,7 +20,7 @@
                 </form>
 
                 <!-- NO -->
-                <a href="/view/<%= id %>"
+                <a href="/<%= book.name %>/<%= book.user_id %>/view/<%= book.book_id %>"
                   class="btn btn-lg btn-link fs-6 text-decoration-none col-6 py-3 m-0 rounded-0 text-center">
                   No thanks
                 </a>
@@ -33,12 +33,12 @@
         <% } %>
           <article class="blogpost">
             <h1 class="blog-title">
-              <%= title %>
+              <%= book.title %>
             </h1>
             <div class="authorAndDate">
               <div class="authorDate">
                 <h6>
-                  <%= authorName %>
+                  <%= book.author %>
                 </h6>
               </div>
               <div>
@@ -46,22 +46,22 @@
               </div>
               <div class="authorDate">
                 <h6>
-                  <%= date %>
+                  <%= book.date_read %>
                 </h6>
               </div>
             </div>
             <section class="editAndDelete">
               <!-- Can't use button here, need to use <a></a> for href -->
-              <a href="/<%= user.id%>/editBookReview/<%= id %>" class="btn btn-outline-primary me-2">
+              <a href="/<%= book.name %>/<%= book.user_id %>/editBookReview/<%= book.book_id %>" class="btn btn-outline-primary me-2">
                 Edit
               </a>
-              <a href="/delete/<%= id %>" class="btn btn-primary"> Delete </a>
+              <a href="/<%= book.name %>/<%= book.user_id %>/delete/<%= book.book_id %>" class="btn btn-primary"> Delete </a>
             </section>
-            <img src="https://covers.openlibrary.org/b/isbn/<%= post.isbn %>-L.jpg" class="img-fluid image-blog"
+            <img src="https://covers.openlibrary.org/b/isbn/<%= book.isbn %>-L.jpg" class="img-fluid image-blog"
               alt="Bootstrap Themes" loading="lazy" />
 
             <p>
-              <%= content %>
+              <%= book.review %>
             </p>
           </article>
   </section>

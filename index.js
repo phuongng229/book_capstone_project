@@ -19,11 +19,12 @@ let isEdit = false;
 let isDeleteClicked = false;
 let isUser = false;
 let currentUserId = 1;
+let bookId = 1;
 let users = [];
 
 app.use(express.static("public"));
 
-// Take books information of each user
+// Take all books information of each user
 async function updatedList() {
   const result2 = await db.query(
     "SELECT u.id, u.name, bu.rating, bu.date_read, bu.review, b.id, b.title, bu.type, b.author, b.isbn FROM book_user_feedback bu JOIN books b ON bu.book_id = b.id JOIN users u ON bu.user_id = u.id WHERE bu.user_id = $1",
@@ -60,7 +61,7 @@ const upload = multer({ storage });
 
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// Homepage
+// HOMEPAGE
 app.get("/", async (req, res) => {
   try {
     res.render("index.ejs", {
@@ -70,163 +71,6 @@ app.get("/", async (req, res) => {
       isUser: false,
     });
     console.log(Date.now());
-  } catch (err) {
-    console.log(err);
-  }
-});
-
-// Create book by clicking Add Book button on the nav-bar
-app.get("/createbook", (req, res) => {
-  res.render("create.ejs", {
-    active: "createbook",
-    isEdit: false,
-    users: users,
-    isUser: false,
-  });
-});
-
-// View each book inside each user book list
-app.get("/:name/view/:id", async (req, res) => {
-  await updatedList();
-  const bookID = Number(req.params.id);
-
-  currentUserId = req.params.id;
-
-  const result = await db.query(
-    "SELECT name, color, id FROM users WHERE id = $1",
-    [currentUserId],
-  );
-  const user = result.rows[0];
-
-  //   using find method to find which element id object has the same value as bookID from request
-  let book = books.find((p) => p.id === bookID);
-
-  if (!book) {
-    return res.status(404).send("book not found");
-  }
-  res.render("view.ejs", {
-    active: "user",
-    title: book.title,
-    authorName: book.author,
-    date: book.date_read,
-    post: book,
-    content: book.review,
-    id: book.id,
-    isDeleteClicked: false,
-    isEdit: false,
-    isUser: true,
-    user: user,
-  });
-});
-
-// Edit book information of the chosen user by going to the book's details and then clicking on "Edit button"
-app.get("/:userId/editBookReview/:id", async (req, res) => {
-  await updatedList();
-  const bookID = Number(req.params.id);
-  let book = books.find((p) => p.id === bookID);
-  console.log(book);
-
-  currentUserId = Number(req.params.userId);
-   
-
-  const result = await db.query(
-    "SELECT name, color, id FROM users WHERE id = $1",
-    [currentUserId],
-  );
-  const user = result.rows[0];
-
-  // Intl.DateTimeFormat is a built-in JVS tool for formatting dates according to special locales and rules, en-CA: has the exact format: YYYY-MM-DD
-  const dateForInput = new Intl.DateTimeFormat("en-CA", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date(book.date_read));
-
-  if (!book) {
-    return res.status(404).send("book not found");
-  }
-  res.render("create.ejs", {
-    active: "createbook",
-    post: book,
-    date_read: dateForInput,
-    isEdit: true,
-    id: book.id,
-    isUser: false,
-    users: users,
-    user: user,
-  });
-});
-
-app.post("/submit", async (req, res) => {
-  const result = req.body;
-  console.log(req.body);
-  const exist = await db.query("SELECT title FROM books WHERE title = $1", [result.title]);
-  if (!exist) {
-    await db.query("INSERT INTO books(isbn, title, author, type) VALUES ($1, $2, $3, $4)", [result.image, result.title, result.author, result.type]);
-  }
-  
-  
-  const bookIdResult = await db.query("SELECT id from BOOKS WHERE title = $1", [result.title]);
-  const bookId = bookIdResult.rows[0];
-  
-  const userId = Number(req.body.userId);
-  const rating = Number(req.body.rating);
-  await db.query("INSERT INTO book_user_feedback(user_id, book_id, rating, date_read, review, type) VALUES ($1, $2, $3, $4, $5, $6)", [userId, bookId.id, rating, result.date, result.content, result.type]);
-
-
-  
-  // await db.query("INSERT INTO book_user_feedback(user_id, book_id")
-  res.redirect("/");
-});
-
-app.post("/update/:id", upload.single("image"), (req, res) => {
-  const bookID = Number(req.params.id);
-  let book = books.find((p) => p.id === bookID);
-
-  if (!book) {
-    return res.status(404).send("book not found");
-  }
-
-  if (req.file) {
-    let newImage = "/uploads/" + req.file.filename;
-    book.image = newImage;
-  }
-
-  book.date = req.body.date;
-  book.author = req.body.name;
-  book.title = req.body.title;
-  book.content = req.body.content;
-
-  res.redirect("/view/" + book.id);
-});
-
-app.get("/delete/:id", async (req, res) => {
-  await updatedList();
-  const bookID = Number(req.params.id);
-  let book = books.find((p) => p.id === bookID);
-
-  res.render("view.ejs", {
-    active: "",
-    title: book.title,
-    authorName: book.author,
-    date: book.date_read,
-    post: book,
-    content: book.review,
-    id: book.id,
-    isDeleteClicked: true,
-    isEdit: false,
-  });
-});
-
-app.post("/delete/:id", async (req, res) => {
-  try {
-    const bookID = Number(req.params.id);
-    let book = books.find((p) => p.id === bookID);
-    //Create a new array which contains p.id !== bookID only
-    // Delete this book from the database
-
-    await db.query("DELETE FROM books WHERE id = $1", [bookID]);
-    res.redirect("/");
   } catch (err) {
     console.log(err);
   }
@@ -268,6 +112,167 @@ app.get("/add-family-member", (req, res) => {
   }
 });
 
+// Create book by clicking Add Book button on the nav-bar
+app.get("/createbook", (req, res) => {
+  res.render("create.ejs", {
+    active: "createbook",
+    isEdit: false,
+    users: users,
+    isUser: false,
+  });
+});
+
+// BOOK DETAILS PAGE
+// View each book inside each user book list
+app.get("/:name/:userId/view/:bookId", async (req, res) => {
+  bookId = Number(req.params.bookId);
+  currentUserId = req.params.userId;
+
+  const bookData = await db.query(
+    "SELECT bu.user_id, u.name, bu.rating, bu.date_read, bu.review, bu.book_id, b.title, bu.type, b.author, b.isbn FROM book_user_feedback bu JOIN books b ON bu.book_id = b.id JOIN users u ON bu.user_id = u.id WHERE bu.user_id = $1 AND bu.book_id = $2",
+    [currentUserId, bookId],
+  );
+
+  const book_user = bookData.rows[0];
+
+  console.log(book_user);
+  
+  const result = await db.query(
+    "SELECT name, color, id FROM users WHERE id = $1",
+    [currentUserId],
+  );
+  const user = result.rows[0];
+
+  //   using find method to find which element id object has the same value as bookID from request
+  // let book = books.find((p) => p.id === bookId);
+
+  if (!book_user) {
+    return res.status(404).send("Book not found");
+  }
+  res.render("view.ejs", {
+    active: "user",
+    book: book_user,
+    isDeleteClicked: false,
+    isEdit: false,
+    isUser: true,
+    user: user,
+    
+  });
+});
+
+app.get("/delete/:id", async (req, res) => {
+  await updatedList();
+  const bookID = Number(req.params.id);
+  let book = books.find((p) => p.id === bookID);
+
+  res.render("view.ejs", {
+    active: "",
+    title: book.title,
+    authorName: book.author,
+    date: book.date_read,
+    post: book,
+    content: book.review,
+    id: book.id,
+    isDeleteClicked: true,
+    isEdit: false,
+  });
+});
+
+app.post("/delete/:id", async (req, res) => {
+  try {
+    const bookID = Number(req.params.id);
+    let book = books.find((p) => p.id === bookID);
+    //Create a new array which contains p.id !== bookID only
+    // Delete this book from the database
+
+    await db.query("DELETE FROM books WHERE id = $1", [bookID]);
+    res.redirect("/");
+  } catch (err) {
+    console.log(err);
+  }
+});
+
+
+// EDIT BOOK PAGE
+// Edit book information of the chosen user by going to the book's details and then clicking on "Edit button"
+app.get("/:name/:userId/editBookReview/:id", async (req, res) => {
+  await updatedList();
+  bookId = Number(req.params.id);
+  let book = books.find((p) => p.id === bookId);
+  console.log(book);
+
+  currentUserId = Number(req.params.userId);
+   
+  const result = await db.query(
+    "SELECT name, color, id FROM users WHERE id = $1",
+    [currentUserId],
+  );
+  const user = result.rows[0];
+
+  // Intl.DateTimeFormat is a built-in JVS tool for formatting dates according to special locales and rules, en-CA: has the exact format: YYYY-MM-DD
+  const dateForInput = new Intl.DateTimeFormat("en-CA", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date(book.date_read));
+
+  if (!book) {
+    return res.status(404).send("Book not found");
+  }
+  res.render("create.ejs", {
+    active: "createbook",
+    post: book,
+    date_read: dateForInput,
+    isEdit: true,
+    id: book.id,
+    isUser: false,
+    users: users,
+    user: user,
+  });
+});
+
+// ADD BOOK PAGE
+// Click submit to insert a new book review into the database
+app.post("/submit", async (req, res) => {
+  const result = req.body;
+  
+  const exist = await db.query("SELECT title FROM books WHERE title = $1", [result.title]);
+  if (!exist) {
+    await db.query("INSERT INTO books(isbn, title, author, type) VALUES ($1, $2, $3, $4)", [result.image, result.title, result.author, result.type]);
+  }
+  
+  
+  const bookIdResult = await db.query("SELECT id from BOOKS WHERE title = $1", [result.title]);
+  const bookId = bookIdResult.rows[0];
+  
+  const userId = Number(req.body.userId);
+  const rating = Number(req.body.rating);
+  await db.query("INSERT INTO book_user_feedback(user_id, book_id, rating, date_read, review, type) VALUES ($1, $2, $3, $4, $5, $6)", [userId, bookId.id, rating, result.date, result.content, result.type]);
+  
+  // await db.query("INSERT INTO book_user_feedback(user_id, book_id")
+  res.redirect("/");
+});
+
+// EDIT PAGE
+// Update information into the database
+app.post("/:userName/:userId/update/:bookId", async (req, res) => {
+  bookId = Number(req.params.bookId);
+  const userId = Number(req.params.userId);
+  console.log(req.body);
+ 
+  const bookData = await db.query("SELECT user_id, book_id FROM book_user_feedback WHERE user_id = $1 AND book_id = $2", [userId, bookId])
+  const book = bookData.rows;
+  if (!book) {
+    return res.status(404).send("Book not found");
+  }
+
+  await db.query("UPDATE book_user_feedback SET date_read = $1, type = $2, rating = $3, review = $4 WHERE user_id = $5 AND book_id = $6", [req.body.date, req.body.type, req.body.rating, req.body.content, userId, bookId]);
+
+  res.redirect("/" + req.params.userName + "/" + req.params.userId + "/" + "view/" + bookId);
+});
+
+
+// CREATE NEW USER PAGE
 // User fills out new user name and choose their color, click new to add this information into the database
 app.post("/new", async (req, res) => {
   //Hint: The RETURNING keyword can return the data that was inserted.

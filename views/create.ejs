@@ -20,26 +20,26 @@
       </div>
       <div class="col-md-7 col-lg-8">
         <h4 class="mb-3">Your Book Review</h4>
-        <form action="<%= isEdit ? " /update/" + id : "/submit" %>"
+        <form action="<%= isEdit ? "/" + user.name + "/" + user.id + "/update/" + id : "/submit" %>"
           method="POST"
           class="needs-validation"
           novalidate
 
           >
           <div class="col-12">
-            <label for="title" class="form-label">Book Title <span class="text-body-secondary"></span></label>
+            <label for="title" class="form-label">Book Title <% if (isEdit) { %><span class="text-body-secondary">(Can't be edited)</span><% } %></label>
             <div class="book-search">
               <input type="text" class="form-control" id="title" name="title" autocomplete="off"
-                placeholder="Title of the book" value="<%= (isEdit === true)  ? post.title : "" %>" />
+                placeholder="Title of the book" value="<%= (isEdit === true)  ? post.title : "" %>" <%= isEdit ? 'readonly' : '' %> />
               <ul id="book-title-suggestions"></ul>
             </div>
           </div>
 
           <div class="row g-3">
             <div class="col-sm-6">
-              <label for="author" class="form-label">Author name</label>
+              <label for="author" class="form-label">Author name <% if (isEdit) { %><span class="text-body-secondary">(Can't be edited)</span><% } %></label>
               <input type="text" class="form-control" name="author" id="author" placeholder="Your name"
-                value="<%= (isEdit === true)  ? post.author : "" %>" required="" />
+                value="<%= (isEdit === true)  ? post.author : "" %>" <%= isEdit ? 'readonly' : '' %> required="" />
               <div class="invalid-feedback">Valid author name is required.</div>
             </div>
 
@@ -60,7 +60,7 @@
             </div>
           
 
-          <% if (isEdit) { %>
+          <% if (isEdit)   { %>
             <div>
               <label for="image" class="form-label">Current image</label>
               <img class="currentImage" src="https://covers.openlibrary.org/b/isbn/<%= post.isbn %>-S.jpg"
