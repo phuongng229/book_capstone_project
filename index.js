@@ -1,7 +1,8 @@
 import express from "express";
 import bodyParser from "body-parser";
-import multer from "multer";
 import pg from "pg";
+import dotenv from "dotenv";
+dotenv.config();
 
 const db = new pg.Client({
   user: process.env.DB_USER,
@@ -46,18 +47,18 @@ db.query("SELECT * FROM users", (err, res) => {
   }
 });
 
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, "public/uploads");
-  },
+// const storage = multer.diskStorage({
+//   destination: function (req, file, cb) {
+//     cb(null, "public/uploads");
+//   },
 
-  filename: function (req, file, cb) {
-    const uniqueName = Date.now() + "-" + file.originalname;
-    cb(null, uniqueName);
-  },
-});
+//   filename: function (req, file, cb) {
+//     const uniqueName = Date.now() + "-" + file.originalname;
+//     cb(null, uniqueName);
+//   },
+// });
 
-const upload = multer({ storage });
+// const upload = multer({ storage });
 
 app.use(bodyParser.urlencoded({ extended: true }));
 
@@ -126,7 +127,7 @@ app.get("/createbook", (req, res) => {
 // View each book inside each user book list
 app.get("/:name/:userId/view/:bookId", async (req, res) => {
   bookId = Number(req.params.bookId);
-  currentUserId = req.params.userId;
+  currentUserId = Number(req.params.userId);
 
   const bookData = await db.query(
     "SELECT bu.user_id, u.name, bu.rating, bu.date_read, bu.review, bu.book_id, b.title, bu.type, b.author, b.isbn FROM book_user_feedback bu JOIN books b ON bu.book_id = b.id JOIN users u ON bu.user_id = u.id WHERE bu.user_id = $1 AND bu.book_id = $2",
@@ -160,33 +161,71 @@ app.get("/:name/:userId/view/:bookId", async (req, res) => {
   });
 });
 
-app.get("/delete/:id", async (req, res) => {
-  await updatedList();
-  const bookID = Number(req.params.id);
-  let book = books.find((p) => p.id === bookID);
+// BOOK DETAILS PAGE: DELETE BOOK
+// Pop up the delete message
+app.get("/:userName/:userId/delete/:bookId", async (req, res) => {
+  bookId = Number(req.params.bookId);
+  currentUserId = Number(req.params.userId);
+
+  const bookData = await db.query(
+    "SELECT bu.user_id, u.name, bu.rating, bu.date_read, bu.review, bu.book_id, b.title, bu.type, b.author, b.isbn FROM book_user_feedback bu JOIN books b ON bu.book_id = b.id JOIN users u ON bu.user_id = u.id WHERE bu.user_id = $1 AND bu.book_id = $2",
+    [currentUserId, bookId],
+  );
+
+  const book_user = bookData.rows[0];
+
+  console.log(book_user);
+  
+  const result = await db.query(
+    "SELECT name, color, id FROM users WHERE id = $1",
+    [currentUserId],
+  );
+  const user = result.rows[0];
+
+  //   using find method to find which element id object has the same value as bookID from request
+  // let book = books.find((p) => p.id === bookId);
+
+  if (!book_user) {
+    return res.status(404).send("Book not found");
+  }
 
   res.render("view.ejs", {
-    active: "",
-    title: book.title,
-    authorName: book.author,
-    date: book.date_read,
-    post: book,
-    content: book.review,
-    id: book.id,
+    // active: "",
+    // title: book.title,
+    // authorName: book.author,
+    // date: book.date_read,
+    // post: book,
+    // content: book.review,
+    // id: book.id,
+    // isDeleteClicked: true,
+    // isEdit: false,
+    active: "user",
+    book: book_user,
     isDeleteClicked: true,
     isEdit: false,
+    isUser: true,
+    user: user,
   });
 });
 
-app.post("/delete/:id", async (req, res) => {
+// WHEN CLICKING YES, DELETE IT BUTTON. 
+// It will delete entirely the book review of this current user
+app.post("/:userName/:userId/delete/:bookId", async (req, res) => {
   try {
-    const bookID = Number(req.params.id);
-    let book = books.find((p) => p.id === bookID);
-    //Create a new array which contains p.id !== bookID only
-    // Delete this book from the database
+    bookId = Number(req.params.bookId);
+    currentUserId = Number(req.params.userId);
+    
+    const result = await db.query(
+    "SELECT name, color, id FROM users WHERE id = $1",
+    [currentUserId],
+  );
 
-    await db.query("DELETE FROM books WHERE id = $1", [bookID]);
-    res.redirect("/");
+  const user = result.rows[0];
+
+  await db.query("DELETE FROM book_user_feedback WHERE user_id = $1 AND book_id = $2", [currentUserId, bookId]);
+  
+    
+    res.redirect("/" + user.name + "/" + currentUserId);
   } catch (err) {
     console.log(err);
   }
