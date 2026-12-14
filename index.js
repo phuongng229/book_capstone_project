@@ -4,11 +4,11 @@ import multer from "multer";
 import pg from "pg";
 
 const db = new pg.Client({
-  user: "postgres",
-  password: "Postgres2206",
-  host: "localhost",
-  port: 5432,
-  database: "book",
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  host: process.env.DB_HOST,
+  port: process.env.DB_PORT,
+  database: process.env.DB_NAME,
 });
 db.connect();
 

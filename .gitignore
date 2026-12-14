@@ -1,6 +1,9 @@
 # Node modules (if you ever use npm)
 node_modules/
 
+# Environment variables (API keys, database passwords, etc.)
+.env
+
 # Build output
 dist/
 build/
