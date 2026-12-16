@@ -1,16 +1,72 @@
-# Blog Travel Post Website
+# Family Book Review
 
-The goal of this project is to create a Blog web application using Node.js, Express.js, and EJS. The application will allow users to create and view blog posts. Posts will not persist between sessions as no database will be used in this version of the application. Styling will be an important aspect of this project to ensure a good user experience.
-
-## Features
-- Post Creation: Users should be able to create new posts.
-- Post Viewing: The home page should allow the user to view all their posts.
-- Post Update/Delete: Users should be edit and delete posts as needed.
-- Styling: The application should be well-styled and responsive, ensuring a good user experience on both desktop and mobile devices.
+A web app for family members to keep track of books they have read and share reviews.
 
 ## Features
-- One Node project for the function of the website Including at least one EJS file for the structure of the website Including at least one CSS file for the styling of the website
+
+- Add family members and choose a color for each person.
+- Add book reviews with a title, author, ISBN, date, type, rating, and written review.
+- View, edit, and delete reviews.
+- Browse books by family member.
+- Display book covers using the Open Library cover service.
 
 ## Technologies
-- Node.js & Express.js: The application will be a web server built using Node.js and Express.js. Express.js will handle routing and middleware.
-- EJS: EJS will be used as the templating engine to generate dynamic HTML based on the application's state.
+
+- Node.js and Express
+- EJS templates
+- PostgreSQL with `pg`
+- Bootstrap and custom CSS
+- Open Library book covers
+
+## Requirements
+
+- Node.js
+- PostgreSQL
+
+## Setup
+
+1. Install the project dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create a PostgreSQL database, then create the tables by running the included schema file:
+
+   ```bash
+   psql -U your_postgres_user -d your_database_name -f schema.sql
+   ```
+
+   This creates three tables:
+
+   - `users`: id, name, color
+   - `books`: id, isbn, title, author
+   - `book_user_feedback`: user_id, book_id, rating, date_read, review, type
+
+3. Create a `.env` file in the project folder:
+
+   ```bash
+   DB_USER=your_postgres_user
+   DB_PASSWORD=your_postgres_password
+   DB_HOST=localhost
+   DB_PORT=5432
+   DB_NAME=your_database_name
+   ```
+
+   Keep `.env` private; do not commit your database password.
+
+4. Start the server:
+
+   ```bash
+   node index.js
+   ```
+
+5. Open [http://localhost:3000](http://localhost:3000).
+
+## Main Pages
+
+- `/` — choose a family member
+- `/add-family-member` — add a family member
+- `/createbook` — add a book review
+- `/:name/:id` — view a family member's books
+- `/:name/:userId/view/:bookId` — view a book review
