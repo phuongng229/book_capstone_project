@@ -79,7 +79,7 @@ app.get("/", async (req, res) => {
 
 // When user clicks user name on the homepage, it will take them to this href. This href will show a list of book review by the chosen user.
 app.get("/:name/:id", async (req, res) => {
-  console.log(req.body);
+  
   currentUserId = req.params.id;
 
   const result = await db.query(
@@ -89,9 +89,9 @@ app.get("/:name/:id", async (req, res) => {
 
   try {
     await updatedList();
-    console.log(books);
+    
     const user = result.rows[0];
-    console.log(user);
+    
     res.render("user_books.ejs", {
       active: "user",
       books: books,
@@ -121,6 +121,103 @@ app.get("/createbook", (req, res) => {
     users: users,
     isUser: false,
   });
+});
+
+// USERS BOOK LISTS FILTER
+// When clicking on the Filter rank button
+app.get("/:name/:userId/filter/rating", async (req, res) => {
+  currentUserId = req.params.userId;
+
+  const result = await db.query(
+    "SELECT name, color, id FROM users WHERE id = $1",
+    [currentUserId],
+  );
+
+  try {
+    const result2 = await db.query(
+    "SELECT u.id, u.name, bu.rating, bu.date_read, bu.review, b.id, b.title, bu.type, b.author, b.isbn FROM book_user_feedback bu JOIN books b ON bu.book_id = b.id JOIN users u ON bu.user_id = u.id WHERE bu.user_id = $1 ORDER BY bu.rating ASC NULLS LAST",
+    [currentUserId],
+  );
+
+  const booksByRating = result2.rows;
+
+    
+    const user = result.rows[0];
+    
+    res.render("user_books.ejs", {
+      active: "user",
+      books: booksByRating,
+      isUser: true,
+      user: user,
+    });
+    console.log(Date.now());
+  } catch (err) {
+    console.log(err);
+  }
+});
+
+// When clicking on the Filter alphabetical button
+app.get("/:name/:userId/filter/alphabetical", async (req, res) => {
+  currentUserId = req.params.userId;
+
+  const result = await db.query(
+    "SELECT name, color, id FROM users WHERE id = $1",
+    [currentUserId],
+  );
+
+  try {
+    const result2 = await db.query(
+    "SELECT u.id, u.name, bu.rating, bu.date_read, bu.review, b.id, b.title, bu.type, b.author, b.isbn FROM book_user_feedback bu JOIN books b ON bu.book_id = b.id JOIN users u ON bu.user_id = u.id WHERE bu.user_id = $1 ORDER BY b.title ASC NULLS LAST",
+    [currentUserId],
+  );
+
+  const booksByRating = result2.rows;
+
+    
+    const user = result.rows[0];
+    
+    res.render("user_books.ejs", {
+      active: "user",
+      books: booksByRating,
+      isUser: true,
+      user: user,
+    });
+    console.log(Date.now());
+  } catch (err) {
+    console.log(err);
+  }
+});
+
+// When clicking on the Filter recency button
+app.get("/:name/:userId/filter/latest", async (req, res) => {
+  currentUserId = req.params.userId;
+
+  const result = await db.query(
+    "SELECT name, color, id FROM users WHERE id = $1",
+    [currentUserId],
+  );
+
+  try {
+    const result2 = await db.query(
+    "SELECT u.id, u.name, bu.rating, bu.date_read, bu.review, b.id, b.title, bu.type, b.author, b.isbn FROM book_user_feedback bu JOIN books b ON bu.book_id = b.id JOIN users u ON bu.user_id = u.id WHERE bu.user_id = $1 ORDER BY bu.date_read ASC NULLS LAST",
+    [currentUserId],
+  );
+
+  const booksByRating = result2.rows;
+
+    
+    const user = result.rows[0];
+    
+    res.render("user_books.ejs", {
+      active: "user",
+      books: booksByRating,
+      isUser: true,
+      user: user,
+    });
+    console.log(Date.now());
+  } catch (err) {
+    console.log(err);
+  }
 });
 
 // BOOK DETAILS PAGE
@@ -190,15 +287,7 @@ app.get("/:userName/:userId/delete/:bookId", async (req, res) => {
   }
 
   res.render("view.ejs", {
-    // active: "",
-    // title: book.title,
-    // authorName: book.author,
-    // date: book.date_read,
-    // post: book,
-    // content: book.review,
-    // id: book.id,
-    // isDeleteClicked: true,
-    // isEdit: false,
+    
     active: "user",
     book: book_user,
     isDeleteClicked: true,
@@ -274,15 +363,18 @@ app.get("/:name/:userId/editBookReview/:id", async (req, res) => {
 // Click submit to insert a new book review into the database
 app.post("/submit", async (req, res) => {
   const result = req.body;
-  
-  const exist = await db.query("SELECT title FROM books WHERE title = $1", [result.title]);
-  if (!exist) {
-    await db.query("INSERT INTO books(isbn, title, author, type) VALUES ($1, $2, $3, $4)", [result.image, result.title, result.author, result.type]);
+  console.log(result);
+  const resultdata = await db.query("SELECT title, author FROM books WHERE title = $1 AND author = $2", [result.title, result.author]);
+  const exist = resultdata.rows;
+  console.log(exist);
+  if (exist.length === 0) {
+    await db.query("INSERT INTO books(isbn, title, author) VALUES ($1, $2, $3)", [result.image, result.title, result.author]);
   }
   
   
   const bookIdResult = await db.query("SELECT id from BOOKS WHERE title = $1", [result.title]);
-  const bookId = bookIdResult.rows[0];
+  bookId = bookIdResult.rows[0];
+  console.log(bookId);
   
   const userId = Number(req.body.userId);
   const rating = Number(req.body.rating);

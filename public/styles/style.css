@@ -210,7 +210,7 @@ h4 {
 }
 
 #header {
-  position: fixed;
+  position: sticky;
   top: 0;
   left: 0;
   width: 100%;
@@ -248,7 +248,7 @@ body {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1.5rem;
-  padding: 9rem 4vw 7rem;
+  padding: 1rem 4vw 7rem;
 }
 
 .currentImage {
@@ -373,7 +373,8 @@ button {
   position: relative;
 }
 
-#book-title-suggestions {
+#book-title-suggestions,
+#book-filter {
   display: none;
   position: absolute;
   top: 100%;
@@ -390,11 +391,14 @@ button {
   border-radius: 5px;
 }
 
-#book-title-suggestions.is-open {
+
+#book-title-suggestions.is-open,
+#book-filter.is-open {
   display: block;
 }
 
-#book-title-suggestions button {
+#book-title-suggestions button,
+#book-filter a {
   display: block;
   width: 100%;
   margin: 0;
@@ -404,11 +408,16 @@ button {
   color: #111;
   text-align: left;
   cursor: pointer;
+  text-decoration: none;
 }
 
 #book-title-suggestions button:hover,
-#book-title-suggestions button:focus {
+#book-title-suggestions button:focus,
+#book-filter a:hover,
+#book-filter a:focus {
   background: #eee;
+  
+
 }
 
 input {
@@ -854,3 +863,4 @@ button {
   filter: grayscale(1);
   opacity: 0.4;
 }
+
